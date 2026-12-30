@@ -212,3 +212,17 @@
 > 1. 先实现 **DPI / 脊线周期归一化预处理**，修复 `cross_sensor_cm_uu` 与 `DB1_B` 因固定 `256×256` 缩放带来的尺度失真；
 > 2. 结合 `THUPALMLAB` 与 `CrossMatch/UareU/FVC` 的 500 dpi 真实脊线数据，搭建并评测 **FingerNet 风格学习型方向场 + 增强 + 细节点提取器**；
 > 3. 在 `SOCOFing` 与 `archive` 数据上补充 **ArcFace 深度度量学习基线** 与 **三路分数融合**；同步申请 `NIST SD302` 或 `IIIT-Delhi MOLF` 作为潜指核心创新验证集。
+
+---
+
+## 6. 文件命名规则与各字段取值速查（基于本地实测）
+
+| 数据集 | 文件名模板 | 示例 | 各字段含义与本地实测取值 |
+|---|---|---|---|
+| **SOCOFing** | Real: `ID__G_Hand_Finger_finger.BMP`<br>Altered: `ID__G_Hand_Finger_finger_Alt.BMP` | `100__M_Left_index_finger.BMP`<br>`100__M_Left_index_finger_CR.BMP` | - `ID`: 受试者编号 `1`–`600`（不补零；注意后接**双下划线 `__`**）<br>- `G`: 性别 `M`（男）/ `F`（女）<br>- `Hand`: `Left` / `Right`<br>- `Finger`: `thumb` / `index` / `middle` / `ring` / `little`<br>- `Alt`: 篡改类型 `CR` / `Obl` / `Zcut`<br>- 篡改难度 `Easy`/`Medium`/`Hard` 由**上级文件夹**区分，文件名相同 |
+| **CrossMatch_Sample_DB** | `xxx_yyy_zzz.tif` | `012_3_1.tif` | 官方 `readme.txt` 定义：<br>- `xxx`: 3 位受试者 ID（9 人：`012, 013, 017, 022, 027, 045, 047, 057, 076`）<br>- `yyy`: 手指编号 `3`–`8`（未公布与具体指位的映射）<br>- `zzz`: 采集序号 `1`–`8` |
+| **UareU_sample_DB** | `xxx_yyy_zzz.tif` | `012_10_1.tif` | 官方 `readme.txt` 定义：<br>- `xxx`: 3 位受试者 ID（7 人：`012, 013, 017, 022, 027, 057, 076`，全部与 CrossMatch 重合）<br>- `yyy`: 手指编号 `1`–`10`（未公布具体指位映射）<br>- `zzz`: 采集序号 `1`–`8` |
+| **FVC2004 Set B**<br>(`DB1_B`–`DB4_B`) | `XXX_Y.tif` | `101_1.tif` | - `XXX`: 手指编号 `101`–`110`（FVC 约定 Set B 从 `101` 起，Set A 为 `1`–`100`）<br>- `Y`: 同一手指的采集序号 `1`–`8` |
+| **fingerprint_bitmaps** | `X_Y.bmp` | `10_1.bmp` | - `X`: 手指编号 `1`–`21`（不补零）<br>- `Y`: 同一手指的采集序号 `1`–`8` |
+| **THUPALMLAB** | `N_h_k.bmp` | `10_l_1.bmp` | - `N`: 受试者 ID（**不连续**，范围 `1`–`160`，实有 80 人，左右手共享同批 ID）<br>- `h`: 手别 `l`（左手）/ `r`（右手）<br>- `k`: 采集序号 `1`–`8` |
+| **BMPD** | `XXX/XXX_Y_Z_NN.JPG` | `001/001_F_L_30.JPG` | - `XXX`: 3 位受试者 ID `001`–`041`（共 41 人）<br>- `Y`: 采集会话 `F`（First 第 1 次）/ `S`（Second 第 2 次，间隔 2 周）<br>- `Z`: 手别 `L`（左手）/ `R`（右手）<br>- `NN`: 图片编号，按 `会话×手别` 固定分段：`F_R`=`0`–`9`（410），`S_R`=`10`–`19`（402，仅 `021` 少 8 张），`S_L`=`20`–`29`（400，缺 1 只左手），`F_L`=`30`–`39`（400，缺 1 只左手） |
