@@ -37,6 +37,8 @@ Protocol: strictly subject-disjoint (`400 / 80 / 120` subjects, stratified by ge
 
 ## Expanded Archive Datasets & Baselines (`D:\Dataset\archive`)
 
+> Detailed dataset provenance, sensor specs, academic citations (BibTeX), naming rules, quirks, and recommended latent-fingerprint benchmarks are documented in **[docs/DATASETS.md](docs/DATASETS.md)**.
+
 All newly added datasets are registered in `src/latent_fingerprint_core/data/adapters/multi_dataset.py` and prepared with `scripts/prepare_archive_datasets.py`:
 
 | Dataset | Modality | Images | Subjects / IDs | Resolution / DPI | Notes |
