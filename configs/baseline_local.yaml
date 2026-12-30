@@ -1,0 +1,20 @@
+base_config: configs/socofing_base.yaml
+
+method:
+  descriptor: sift        # sift | orb
+  use_gabor: true
+  ratio_thresh: 0.75
+  ransac_reproj_thresh: 5.0
+  min_inliers_for_homography: 6
+  max_features: 500
+  resize_for_matching: 192
+  score_mode: combined    # inliers | good_matches | combined
+
+eval:
+  split: test
+  num_workers: 8
+  # Set > 0 for quick smoke tests; 0 means full protocol
+  max_pairs: 0
+  max_id_probes: 0
+
+output_dir: outputs/classical_sift

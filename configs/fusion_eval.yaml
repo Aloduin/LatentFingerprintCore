@@ -1,0 +1,20 @@
+base_config: configs/socofing_base.yaml
+
+sources:
+  deep: outputs/arcface_resnet34/scores_test_pairs.csv
+  minutiae: outputs/minutiae_cn/scores_test_pairs.csv
+  classical: outputs/classical_sift/scores_test_pairs.csv
+
+val_sources:
+  deep: outputs/arcface_resnet34/scores_val_pairs.csv
+  minutiae: outputs/minutiae_cn/scores_val_pairs.csv
+  classical: outputs/classical_sift/scores_val_pairs.csv
+
+normalization: zscore     # zscore | minmax | none
+weights:
+  deep: 0.70
+  minutiae: 0.20
+  classical: 0.10
+
+auto_tune_on_val: true
+output_dir: outputs/fusion

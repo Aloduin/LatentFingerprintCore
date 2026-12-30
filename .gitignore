@@ -1,0 +1,34 @@
+# Python / packaging
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+*.egg
+dist/
+build/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Datasets & large experiment outputs
+/data/
+/datasets/
+/outputs/
+*.pt
+*.pth
+*.onnx
+*.npy
+*.npz
+*.csv
+!configs/**/*.csv
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
