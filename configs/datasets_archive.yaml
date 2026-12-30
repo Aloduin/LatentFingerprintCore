@@ -1,0 +1,48 @@
+archive_root: /mnt/d/Dataset/archive
+output_dir: outputs/datasets
+seed: 42
+
+datasets:
+  - name: crossmatch
+    adapter: crossmatch
+    subdir: CrossMatch_Sample_DB
+  - name: uareu
+    adapter: uareu
+    subdir: UareU_sample_DB
+  - name: fvc_db1_b
+    adapter: fvc
+    subdir: DB1_B
+    options:
+      subset: DB1_B
+  - name: fvc_db2_b
+    adapter: fvc
+    subdir: DB2_B
+    options:
+      subset: DB2_B
+  - name: fvc_db3_b
+    adapter: fvc
+    subdir: DB3_B
+    options:
+      subset: DB3_B
+  - name: fvc_db4_b
+    adapter: fvc
+    subdir: DB4_B
+    options:
+      subset: DB4_B
+  - name: fingerprint_bitmaps
+    adapter: fingerprint_bitmaps
+    subdir: fingerprint_bitmaps
+  - name: tsinghua_palm
+    adapter: tsinghua_palm
+    subdir: THUPALMLAB
+  - name: bmpd
+    adapter: bmpd
+    subdir: "Birjand University Mobile Palmprint Database (BMPD)"
+
+protocols:
+  max_genuine_per_dataset: 1200
+  impostor_ratio: 1.0
+  # Cross-sensor benchmark between shared subjects/fingers in CrossMatch & UareU
+  cross_sensor_max_genuine: 1200
+  # Cross-session mobile palmprint benchmark in BMPD (session1 vs session2)
+  bmpd_max_genuine: 1200

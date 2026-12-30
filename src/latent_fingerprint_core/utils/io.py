@@ -79,11 +79,23 @@ def read_bmp_header_info(path: str | Path) -> tuple[int, int, int]:
 
 
 def load_grayscale_image(path: str | Path) -> np.ndarray:
-    """Safely load any image (including 24/32-bit BMP and Unicode paths) as uint8 grayscale."""
-    data = np.fromfile(str(path), dtype=np.uint8)
+    """Safely load any image (including palette TIFF, 24/32-bit BMP, Unicode paths) as uint8 grayscale."""
+    p = Path(path)
+    # Palette-indexed TIFFs (e.g. CrossMatch / UareU 500 dpi) are decoded accurately via Pillow.
+    if p.suffix.lower() in {".tif", ".tiff"}:
+        from PIL import Image
+
+        with Image.open(p) as im:
+            gray = np.asarray(im.convert("L"), dtype=np.uint8)
+        return gray
+
+    data = np.fromfile(str(p), dtype=np.uint8)
     img = cv2.imdecode(data, cv2.IMREAD_UNCHANGED)
     if img is None:
-        raise FileNotFoundError(f"Failed to read image: {path}")
+        from PIL import Image
+
+        with Image.open(p) as im:
+            return np.asarray(im.convert("L"), dtype=np.uint8)
 
     if img.ndim == 2:
         gray = img

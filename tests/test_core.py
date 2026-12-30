@@ -133,6 +133,22 @@ def test_score_fusion_calibration():
     assert fused.shape == labels.shape
 
 
+def test_adapter_registry_complete():
+    from latent_fingerprint_core.data.adapters import list_adapters
+
+    names = set(list_adapters())
+    expected = {
+        "socofing",
+        "crossmatch",
+        "uareu",
+        "fvc",
+        "fingerprint_bitmaps",
+        "tsinghua_palm",
+        "bmpd",
+    }
+    assert expected.issubset(names)
+
+
 def test_arcface_loss_forward():
     torch = pytest.importorskip("torch")
     from latent_fingerprint_core.models.deep.losses import ArcFaceLoss, SubCenterArcFaceLoss, SupConLoss

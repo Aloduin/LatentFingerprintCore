@@ -1,21 +1,24 @@
 from .base import BaseDatasetAdapter
-from .socofing import SOCOFingAdapter
-from .stubs import (
+from .multi_dataset import (
     BMPDAdapter,
-    CASIAPalmprintV1Adapter,
     CrossMatchAdapter,
-    MINEXAdapter,
-    TsinghuaPalmprintAdapter,
+    FingerprintBitmapsAdapter,
+    FVCAdapter,
+    THUPALMLABAdapter,
     UareUAdapter,
 )
+from .socofing import SOCOFingAdapter
+from .stubs import CASIAPalmprintV1Adapter, MINEXAdapter
 
 _REGISTRY: dict[str, type[BaseDatasetAdapter]] = {
     "socofing": SOCOFingAdapter,
-    "uareu": UareUAdapter,
     "crossmatch": CrossMatchAdapter,
-    "minex": MINEXAdapter,
+    "uareu": UareUAdapter,
+    "fvc": FVCAdapter,
+    "fingerprint_bitmaps": FingerprintBitmapsAdapter,
+    "tsinghua_palm": THUPALMLABAdapter,
     "bmpd": BMPDAdapter,
-    "tsinghua_palm": TsinghuaPalmprintAdapter,
+    "minex": MINEXAdapter,
     "casia_palm_v1": CASIAPalmprintV1Adapter,
 }
 
@@ -32,4 +35,15 @@ def list_adapters() -> list[str]:
     return sorted(_REGISTRY)
 
 
-__all__ = ["BaseDatasetAdapter", "get_adapter", "list_adapters", "SOCOFingAdapter"]
+__all__ = [
+    "BaseDatasetAdapter",
+    "get_adapter",
+    "list_adapters",
+    "SOCOFingAdapter",
+    "CrossMatchAdapter",
+    "UareUAdapter",
+    "FVCAdapter",
+    "FingerprintBitmapsAdapter",
+    "THUPALMLABAdapter",
+    "BMPDAdapter",
+]

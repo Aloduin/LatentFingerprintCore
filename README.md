@@ -35,6 +35,35 @@ Protocol: strictly subject-disjoint (`400 / 80 / 120` subjects, stratified by ge
 
 > **Research takeaway**: Because SOCOFing `Altered` images are synthetic edits of the exact same pixel capture as `Real`, SIFT matches pixel-exact patches effortlessly. By contrast, classical skeleton Crossing-Number minutiae degrades strongly under low-resolution central rotation (`CR`, 14.93% EER) and `Hard` distortions (16.80% EER). Real cross-impression / cross-sensor / latent datasets are essential for meaningful algorithm innovation.
 
+## Expanded Archive Datasets & Baselines (`D:\Dataset\archive`)
+
+All newly added datasets are registered in `src/latent_fingerprint_core/data/adapters/multi_dataset.py` and prepared with `scripts/prepare_archive_datasets.py`:
+
+| Dataset | Modality | Images | Subjects / IDs | Resolution / DPI | Notes |
+|---|---|---:|---:|---|---|
+| `CrossMatch_Sample_DB` | Fingerprint | 408 | 9 subj / 51 fingers | `504×480` / 500 dpi (palette TIFF) | 8 scans/finger; shares **7 subjects / 39 fingers** with UareU |
+| `UareU_sample_DB` | Fingerprint | 520 | 7 subj / 65 fingers | `326×357` / 500 dpi (palette TIFF) | 8 scans/finger; real cross-sensor pairs with CrossMatch |
+| `DB1_B`–`DB4_B` (FVC) | Fingerprint | 320 | 40 fingers (10×4 DBs) | `640×480` / `328×364` / `300×480` / `288×384` | Multi-impression wet/dry/elastic/synthetic |
+| `fingerprint_bitmaps` | Fingerprint | 168 | 21 fingers | `256×256` RGB BMP | 8 scans/finger |
+| `THUPALMLAB` | Palmprint | 1,280 | 80 subj / 160 palms | `2040×2040` L BMP | High-res 500 dpi palmprints |
+| `BMPD` | Palmprint | 1,612 | 41 subj / 81 palms | Mobile RGB JPG (up to `3264×2448`) | **Cross-session**: Session 1 (`F`: 810) vs Session 2 (`S`: 802) |
+
+### Real Multi-Impression & Cross-Sensor Baselines (naive `256×256` canvas, `scripts/eval_protocols.py`)
+
+| Protocol | Pairs | SIFT+Gabor EER ↓ | SIFT TAR@1e-3 | Minutiae CN EER ↓ | Minutiae TAR@1e-3 |
+|---|---:|---:|---:|---:|---:|
+| `fingerprint_bitmaps` | 1,176 | **10.20%** | 14.63% | 17.35% | **46.09%** |
+| `uareu` (intra-sensor) | 2,400 | **12.42%** | 18.08% | 27.58% | **25.83%** |
+| `crossmatch` (intra-sensor) | 2,400 | **17.33%** | 11.67% | 27.58% | 6.25% |
+| `fvc_all` (`DB1_B`–`DB4_B`) | 2,240 | 38.12% | 5.36% | 39.46% | 0.18% |
+| `cross_sensor_cm_uu` | 2,400 | 46.12% | 0.17% | 45.46% | 0.42% |
+
+FVC per-DB EER breakdown: `DB1_B` (44.11% / 42.50%), `DB2_B` (33.21% / 36.07%), `DB3_B` (23.21% / 32.50%), `DB4_B` (50.71% / 38.93%).
+
+> **Critical diagnostic insights**:
+> 1. **DPI / ridge-period scale mismatch**: Resizing full frames blindly to `256×256` shrinks `DB1_B` (`640×480`) by 2.5× and creates a ~40% relative scale mismatch between `CrossMatch` (`504×480`, 500 dpi) and `UareU` (`326×357`, 500 dpi), explaining the ~45% cross-sensor EER. Next step: keep native 500 dpi scale (DPI/ridge-period normalization) rather than fixed full-frame resizing.
+> 2. **High-security regime (`TAR@FAR=1e-3`)**: Even with higher overall EER, `Minutiae CN` already beats `SIFT` at `FAR=1e-3` on `fingerprint_bitmaps` (`46.09%` vs `14.63%`) and `uareu` (`25.83%` vs `18.08%`), confirming the importance of minutiae/ridge geometry + learned latent extractors (FingerNet).
+
 ## Quickstart
 
 ```bash
