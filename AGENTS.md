@@ -31,6 +31,10 @@ Name pytest files `tests/test_*.py` and functions `test_*`. Follow `tests/test_c
 
 For split changes, verify that no subject appears in multiple splits. For matcher comparisons, reuse the same verification pairs and preserve score alignment. Tune fusion weights on validation data only.
 
+## Experiments
+
+Read the [experiment index](docs/experiments/README.md) before claiming work. Update the handoff after each run.
+
 ## Commits and Pull Requests
 
 Keep each commit focused on one change and its tests. Use `type(scope): summary` with an optional scope and an imperative English summary. Choose `feat`, `fix`, `refactor`, `perf`, `test`, `docs`, `build`, `ci`, or `chore`. Example: `fix(data): exclude duplicate SOCOFing captures`. Explain breaking changes and migration steps in the body.
