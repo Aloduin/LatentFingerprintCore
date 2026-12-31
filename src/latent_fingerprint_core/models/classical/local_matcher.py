@@ -46,11 +46,20 @@ class ClassicalLocalMatcher:
             if isinstance(path_or_img, np.ndarray)
             else load_grayscale_image(path_or_img)
         )
-        img = normalize_canvas(img, size=self.resize_for_matching, keep_aspect_ratio=True, pad_value=255)
+        img = normalize_canvas(
+            img, size=self.resize_for_matching, keep_aspect_ratio=True, pad_value=255
+        )
         clahe = cv2.createCLAHE(clipLimit=2.0, tileGridSize=(8, 8))
-        img = clahe.apply(img)
+        return self.extract_equalized(clahe.apply(img))
+
+    def extract_equalized(self, img: np.ndarray) -> tuple[list[cv2.KeyPoint], np.ndarray | None]:
+        """Extract from an already normalized CLAHE canvas without equalizing twice."""
         if self.use_gabor:
             img = enhance_gabor(img, num_orientations=8, ksize=11, sigma=2.5, lambd=6.5)
+        return self.extract_enhanced(img)
+
+    def extract_enhanced(self, img: np.ndarray) -> tuple[list[cv2.KeyPoint], np.ndarray | None]:
+        """Detect and describe an enhanced canvas without further preprocessing."""
         kps, desc = self._det.detectAndCompute(img, None)
         return list(kps), desc
 
@@ -58,9 +67,14 @@ class ClassicalLocalMatcher:
         self,
         feat_a: tuple[list[cv2.KeyPoint], np.ndarray | None],
         feat_b: tuple[list[cv2.KeyPoint], np.ndarray | None],
+        *,
+        diagnostics: dict[str, float] | None = None,
     ) -> float:
         kps_a, desc_a = feat_a
         kps_b, desc_b = feat_b
+        if diagnostics is not None:
+            diagnostics.update(good=0, inliers=0, unique_targets=0, scale=np.nan)
+            diagnostics.update(span=np.nan, rotation=np.nan, center_shift=np.nan, ratio=0.0)
         if desc_a is None or desc_b is None or len(desc_a) < 2 or len(desc_b) < 2:
             return 0.0
         knn = self._bf.knnMatch(desc_a, desc_b, k=2)
@@ -73,6 +87,9 @@ class ClassicalLocalMatcher:
 
         denom = max(1, min(len(kps_a), len(kps_b)))
         good_ratio = len(good) / denom
+        if diagnostics is not None:
+            diagnostics["good"] = len(good)
+            diagnostics["ratio"] = good_ratio
         if self.score_mode == "good_matches":
             return float(good_ratio)
 
@@ -80,7 +97,7 @@ class ClassicalLocalMatcher:
         if len(good) >= max(4, self.min_inliers_for_homography):
             pts_a = np.float32([kps_a[m.queryIdx].pt for m in good]).reshape(-1, 1, 2)
             pts_b = np.float32([kps_b[m.trainIdx].pt for m in good]).reshape(-1, 1, 2)
-            _, mask = cv2.estimateAffinePartial2D(
+            transform, mask = cv2.estimateAffinePartial2D(
                 pts_a,
                 pts_b,
                 method=cv2.RANSAC,
@@ -90,12 +107,31 @@ class ClassicalLocalMatcher:
             )
             if mask is not None:
                 inliers = int(mask.ravel().sum())
+                if diagnostics is not None:
+                    diagnostics["inliers"] = inliers
+                    diagnostics["unique_targets"] = len(
+                        {good[i].trainIdx for i in np.flatnonzero(mask)}
+                    )
+                    if transform is not None:
+                        diagnostics["scale"] = float(np.linalg.norm(transform[:, 0]))
+                        diagnostics["rotation"] = float(
+                            np.degrees(np.arctan2(transform[1, 0], transform[0, 0]))
+                        )
+                        center = (self.resize_for_matching - 1) / 2
+                        projected = transform @ np.array([center, center, 1.0])
+                        diagnostics["center_shift"] = float(np.linalg.norm(projected - center))
+                        if inliers:
+                            targets = pts_b[mask.ravel().astype(bool), 0]
+                            diagnostics["span"] = float(np.linalg.norm(np.ptp(targets, axis=0)))
 
         inlier_ratio = inliers / denom
         if self.score_mode == "inliers":
             return float(inlier_ratio)
         # Combined smooth score prevents zero ties at low feature counts
-        return float(0.65 * (inliers / max(1, len(good)) if good else 0.0) * min(1.0, inliers / 12.0) + 0.35 * good_ratio)
+        return float(
+            0.65 * (inliers / max(1, len(good)) if good else 0.0) * min(1.0, inliers / 12.0)
+            + 0.35 * good_ratio
+        )
 
     def match(self, path_or_img_a, path_or_img_b) -> float:
         return self.match_features(self.extract(path_or_img_a), self.extract(path_or_img_b))
