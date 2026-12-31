@@ -12,16 +12,17 @@ def compute_eer(labels: np.ndarray, scores: np.ndarray) -> tuple[float, float]:
     scores = np.asarray(scores, dtype=np.float64)
     if len(np.unique(labels)) < 2:
         return float("nan"), float("nan")
-    fpr, tpr, thresholds = roc_curve(labels, scores)
+    fpr, tpr, thresholds = roc_curve(labels, scores, drop_intermediate=False)
     fnr = 1.0 - tpr
     diff = fpr - fnr
-    idx = int(np.argmin(np.abs(diff)))
+    idx = int(np.searchsorted(diff, 0))
     # Linear interpolation around crossing if possible
     if idx > 0 and diff[idx] * diff[idx - 1] < 0:
         d0, d1 = diff[idx - 1], diff[idx]
-        alpha = -d0 / (d1 - d0 + 1e-12)
+        alpha = -d0 / (d1 - d0)
         eer = float(fpr[idx - 1] + alpha * (fpr[idx] - fpr[idx - 1]))
-        thr = float(thresholds[idx - 1] + alpha * (thresholds[idx] - thresholds[idx - 1]))
+        # Tied scores may require randomization. Report the closest observed operating point.
+        thr = float(thresholds[idx - 1] if alpha < 0.5 and idx > 1 else thresholds[idx])
     else:
         eer = float(0.5 * (fpr[idx] + fnr[idx]))
         thr = float(thresholds[idx])
@@ -38,7 +39,7 @@ def compute_tar_at_far(
     scores = np.asarray(scores, dtype=np.float64)
     if len(np.unique(labels)) < 2:
         return {f"TAR@FAR={t:.0e}": float("nan") for t in far_targets}
-    fpr, tpr, _ = roc_curve(labels, scores)
+    fpr, tpr, _ = roc_curve(labels, scores, drop_intermediate=False)
     result: dict[str, float] = {}
     for target in far_targets:
         valid = np.where(fpr <= target)[0]
@@ -50,11 +51,17 @@ def compute_verification_metrics(labels: np.ndarray, scores: np.ndarray) -> dict
     """Compute standard 1:1 verification summary dict."""
     labels = np.asarray(labels, dtype=np.int32)
     scores = np.asarray(scores, dtype=np.float64)
-    n = int(len(labels))
+    n = len(labels)
     n_pos = int((labels == 1).sum())
     n_neg = int((labels == 0).sum())
     if n_pos == 0 or n_neg == 0:
-        return {"n_pairs": n, "n_pos": n_pos, "n_neg": n_neg, "eer": float("nan"), "auc": float("nan")}
+        return {
+            "n_pairs": n,
+            "n_pos": n_pos,
+            "n_neg": n_neg,
+            "eer": float("nan"),
+            "auc": float("nan"),
+        }
     eer, eer_thr = compute_eer(labels, scores)
     auc = float(roc_auc_score(labels, scores))
     tars = compute_tar_at_far(labels, scores)
