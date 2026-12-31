@@ -1,5 +1,7 @@
 # LatentFingerprintCore
 
+[Experiment plans and agent handoffs / 实验计划与交接](docs/experiments/README.md)
+
 Extensible biometric matching framework designed to start cleanly on **SOCOFing** and expand seamlessly to multi-sensor fingerprints, **latent fingerprints**, and **palmprints** (e.g., Neurotechnology UareU/CrossMatch, MINEX, Birjand Mobile Palmprint, Tsinghua Palmprint, CASIA-PalmprintV1, NIST).
 
 ## Key Design Principles
@@ -43,7 +45,7 @@ All newly added datasets are registered in `src/latent_fingerprint_core/data/ada
 
 | Dataset | Modality | Images | Subjects / IDs | Resolution / DPI | Notes |
 |---|---|---:|---:|---|---|
-| `CrossMatch_Sample_DB` | Fingerprint | 408 | 9 subj / 51 fingers | `504×480` / 500 dpi (palette TIFF) | 8 scans/finger; shares **7 subjects / 39 fingers** with UareU |
+| `CrossMatch_Sample_DB` | Fingerprint | 408 | 9 subj / 51 fingers | `504×480` / 500 dpi (palette TIFF) | 8 scans/finger. 7 subject IDs and 39 finger keys overlap with UareU. Cross-database identities remain unverified. |
 | `UareU_sample_DB` | Fingerprint | 520 | 7 subj / 65 fingers | `326×357` / 500 dpi (palette TIFF) | 8 scans/finger; real cross-sensor pairs with CrossMatch |
 | `DB1_B`–`DB4_B` (FVC) | Fingerprint | 320 | 40 fingers (10×4 DBs) | `640×480` / `328×364` / `300×480` / `288×384` | Multi-impression wet/dry/elastic/synthetic |
 | `fingerprint_bitmaps` | Fingerprint | 168 | 21 fingers | `256×256` RGB BMP | 8 scans/finger |
@@ -63,7 +65,7 @@ All newly added datasets are registered in `src/latent_fingerprint_core/data/ada
 FVC per-DB EER breakdown: `DB1_B` (44.11% / 42.50%), `DB2_B` (33.21% / 36.07%), `DB3_B` (23.21% / 32.50%), `DB4_B` (50.71% / 38.93%).
 
 > **Critical diagnostic insights**:
-> 1. **DPI / ridge-period scale mismatch**: Resizing full frames blindly to `256×256` shrinks `DB1_B` (`640×480`) by 2.5× and creates a ~40% relative scale mismatch between `CrossMatch` (`504×480`, 500 dpi) and `UareU` (`326×357`, 500 dpi), explaining the ~45% cross-sensor EER. Next step: keep native 500 dpi scale (DPI/ridge-period normalization) rather than fixed full-frame resizing.
+> 1. **Scale hypothesis**. The 256-pixel canvas introduces a relative scale difference of about 41%. In the [E02 pilot](docs/experiments/runs/E02-pilot-20261230T064000Z-01.md), preserving native pixels improved provisional cross-sensor SIFT scores but hurt UareU verification. The cause remains open.
 > 2. **High-security regime (`TAR@FAR=1e-3`)**: Even with higher overall EER, `Minutiae CN` already beats `SIFT` at `FAR=1e-3` on `fingerprint_bitmaps` (`46.09%` vs `14.63%`) and `uareu` (`25.83%` vs `18.08%`), confirming the importance of minutiae/ridge geometry + learned latent extractors (FingerNet).
 
 ## Quickstart
